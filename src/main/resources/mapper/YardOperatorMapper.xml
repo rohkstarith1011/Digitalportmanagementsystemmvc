@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.crimsonlogic.dao.YardOperatorDAO">
+
+    <resultMap id="yardOperatorResultMap"
+               type="com.crimsonlogic.model.implementationclasses.user.YardOperator">
+
+        <id property="userId"
+            column="yardOperatorId"/>
+
+        <result property="userName"
+                column="yardOperatorName"/>
+
+        <result property="userEmail"
+                column="yardOperatorEmail"/>
+
+        <result property="userPhNo"
+                column="yardOperatorPhNo"/>
+
+        <result property="password"
+                column="yardOperatorPassword"/>
+
+        <result property="equipmentType"
+                column="equipmentType"/>
+       
+        <result property="yardOperatorStatus"
+        column="yardOperatorStatus"/>
+
+        <association property="assignedYard"
+                     javaType="com.crimsonlogic.model.implementationclasses.portfacility.Yard">
+
+            <id property="facilityId"
+                column="yardId"/>
+
+            <result property="facilityName"
+                    column="yardName"/>
+
+            <result property="yardTotalCapacity"
+                    column="yardCapacity"/>
+
+            <result property="yardType"
+                    column="yardType"/>
+
+            <result property="yardStatus"
+                    column="yardStatus"/>
+
+            <association property="port"
+                         javaType="com.crimsonlogic.model.implementationclasses.portfacility.Port">
+
+                <id property="facilityId"
+                    column="portId"/>
+
+                <result property="facilityName"
+                        column="portName"/>
+
+                <result property="portCity"
+                        column="portCity"/>
+
+                <result property="portCountry"
+                        column="portCountry"/>
+
+                <result property="portStatus"
+                        column="portStatus"/>
+
+            </association>
+
+        </association>
+            </resultMap>
+	    <select id="authenticate"
+            parameterType="com.crimsonlogic.model.implementationclasses.user.YardOperator"
+            resultMap="yardOperatorResultMap">
+
+        SELECT
+
+            yo.yardOperatorId,
+            yo.yardOperatorName,
+            yo.yardOperatorEmail,
+            yo.yardOperatorPhNo,
+            yo.yardOperatorPassword,
+            yo.equipmentType,
+
+            y.yardId,
+            y.yardName,
+            y.yardCapacity,
+            y.yardType,
+            y.yardStatus,
+
+            p.portId,
+            p.portName,
+            p.portCity,
+            p.portCountry,
+            p.portStatus
+
+        FROM yardoperator yo
+
+        JOIN yard y
+        ON yo.yardId = y.yardId
+
+        JOIN port p
+        ON y.portId = p.portId
+
+        WHERE yo.yardOperatorEmail = #{userEmail}
+		AND yo.yardOperatorPassword = #{password}
+		AND yo.yardOperatorStatus='ACTIVE'
+
+    </select>
+        <insert id="addYardOperator"
+            parameterType="com.crimsonlogic.model.implementationclasses.user.YardOperator">
+
+		        INSERT INTO yardoperator
+		(
+		    yardOperatorId,
+		    yardOperatorName,
+		    yardOperatorEmail,
+		    yardOperatorPhNo,
+		    yardOperatorPassword,
+		    equipmentType,
+		    yardId,
+		    yardOperatorStatus
+		)
+		
+		VALUES
+		(
+		    #{userId},
+		    #{userName},
+		    #{userEmail},
+		    #{userPhNo},
+		    #{password},
+		    #{equipmentType},
+		    #{assignedYard.facilityId},
+		    #{yardOperatorStatus}
+		)
+
+    </insert>
+        <update id="updateYardOperator"
+            parameterType="com.crimsonlogic.model.implementationclasses.user.YardOperator">
+
+        UPDATE yardoperator
+
+        SET
+
+        yardOperatorName = #{userName},
+
+        yardOperatorEmail = #{userEmail},
+
+        yardOperatorPhNo = #{userPhNo},
+
+        yardOperatorPassword = #{password},
+
+        equipmentType = #{equipmentType},
+
+        yardId = #{assignedYard.facilityId}
+        
+        yardOperatorStatus = #{yardOperatorStatus},
+
+        WHERE yardOperatorId = #{userId}
+
+    </update>
+        
+        <update id="deleteYardOperator"
+        parameterType="String">
+
+		    UPDATE yardoperator
+		
+		    SET yardOperatorStatus='INACTIVE'
+		
+		    WHERE yardOperatorId=#{yardOperatorId}
+
+		</update>
+		
+        <select id="getYardOperatorById"
+            parameterType="String"
+            resultMap="yardOperatorResultMap">
+
+        SELECT
+
+            yo.yardOperatorId,
+            yo.yardOperatorName,
+            yo.yardOperatorEmail,
+            yo.yardOperatorPhNo,
+            yo.yardOperatorPassword,
+            yo.equipmentType,
+
+            y.yardId,
+            y.yardName,
+            y.yardCapacity,
+            y.yardType,
+            y.yardStatus,
+
+            p.portId,
+            p.portName,
+            p.portCity,
+            p.portCountry,
+            p.portStatus
+
+        FROM yardoperator yo
+
+        JOIN yard y
+        ON yo.yardId = y.yardId
+
+        JOIN port p
+        ON y.portId = p.portId
+
+        WHERE yo.yardOperatorId = #{yardOperatorId}
+
+    </select>
+        <select id="getYardOperatorByName"
+            parameterType="String"
+            resultMap="yardOperatorResultMap">
+
+        SELECT
+
+            yo.yardOperatorId,
+            yo.yardOperatorName,
+            yo.yardOperatorEmail,
+            yo.yardOperatorPhNo,
+            yo.yardOperatorPassword,
+            yo.equipmentType,
+
+            y.yardId,
+            y.yardName,
+            y.yardCapacity,
+            y.yardType,
+            y.yardStatus,
+
+            p.portId,
+            p.portName,
+            p.portCity,
+            p.portCountry,
+            p.portStatus
+
+        FROM yardoperator yo
+
+        JOIN yard y
+        ON yo.yardId = y.yardId
+
+        JOIN port p
+        ON y.portId = p.portId
+
+        WHERE UPPER(yo.yardOperatorName) = #{yardOperatorName}
+
+    </select>
+        <select id="getAllYardOperators"
+            resultMap="yardOperatorResultMap">
+
+        SELECT
+
+            yo.yardOperatorId,
+            yo.yardOperatorName,
+            yo.yardOperatorEmail,
+            yo.yardOperatorPhNo,
+            yo.yardOperatorPassword,
+            yo.equipmentType,
+
+            y.yardId,
+            y.yardName,
+            y.yardCapacity,
+            y.yardType,
+            y.yardStatus,
+
+            p.portId,
+            p.portName,
+            p.portCity,
+            p.portCountry,
+            p.portStatus
+
+        FROM yardoperator yo
+
+        JOIN yard y
+        ON yo.yardId = y.yardId
+
+        JOIN port p
+        ON y.portId = p.portId
+
+        ORDER BY yo.yardOperatorName
+
+    </select>
+
+    </mapper>

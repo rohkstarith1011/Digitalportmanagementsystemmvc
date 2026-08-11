@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        
+<mapper namespace="com.crimsonlogic.dao.BerthDAO">
+
+<resultMap id="berthResultMap"
+           type="com.crimsonlogic.model.implementationclasses.portfacility.Berth">
+
+    <id property="facilityId"
+        column="berthId"/>
+
+    <result property="facilityName"
+            column="berthName"/>
+
+    <result property="facilityLocation"
+            column="portId"/>
+
+    <result property="occupied"
+            column="occupied"/>
+
+    <result property="berthStatus"
+            column="berthStatus"/>
+
+</resultMap>
+
+<insert id="addBerth"
+        parameterType="com.crimsonlogic.model.implementationclasses.portfacility.Berth">
+
+INSERT INTO berth
+(
+    berthId,
+    berthName,
+    occupied,
+    berthStatus,
+    portId
+)
+
+VALUES
+(
+    #{facilityId},
+    #{facilityName},
+    #{occupied},
+    #{berthStatus},
+    #{facilityLocation}
+)
+
+</insert>
+
+<update id="updateBerth"
+        parameterType="com.crimsonlogic.model.implementationclasses.portfacility.Berth">
+
+UPDATE berth
+
+SET
+
+berthName = #{facilityName},
+
+portId = #{facilityLocation}
+
+WHERE berthId = #{facilityId}
+
+</update>
+
+<update id="deleteBerth">
+
+UPDATE berth
+
+SET
+
+occupied = false,
+
+berthStatus = 'MAINTENANCE'
+
+WHERE berthId = #{berthId}
+
+</update>
+
+<select id="getBerthById"
+        parameterType="String"
+        resultMap="berthResultMap">
+
+SELECT *
+
+FROM berth
+
+WHERE berthId=#{berthId}
+
+</select>
+
+<select id="getBerthByName"
+        parameterType="String"
+        resultMap="berthResultMap">
+
+SELECT *
+
+FROM berth
+
+WHERE UPPER(berthName)=#{berthName}
+
+</select>
+
+<select id="getAllBerths"
+        resultMap="berthResultMap">
+
+SELECT *
+
+FROM berth
+
+ORDER BY berthName
+
+</select>
+
+<update id="occupyBerth">
+
+UPDATE berth
+
+SET
+
+occupied=true,
+
+berthStatus='OCCUPIED'
+
+WHERE berthId=#{berthId}
+
+</update>
+
+<update id="releaseBerth">
+
+UPDATE berth
+
+SET
+
+occupied=false,
+
+berthStatus='AVAILABLE'
+
+WHERE berthId=#{berthId}
+
+</update>
+
+<select id="getAvailableBerthsByPort"
+        parameterType="String"
+        resultMap="berthResultMap">
+
+SELECT *
+
+FROM berth
+
+WHERE
+
+portId=#{portId}
+
+AND occupied=false
+
+AND berthStatus='AVAILABLE'
+
+ORDER BY berthId
+
+</select>
+
+</mapper>

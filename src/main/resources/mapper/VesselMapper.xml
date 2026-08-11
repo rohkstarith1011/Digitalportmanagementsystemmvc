@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.crimsonlogic.dao.VesselDAO">
+<resultMap id="vesselResultMap"
+           type="com.crimsonlogic.model.implementationclasses.transportasset.Vessel">
+
+    <id property="assetId"
+        column="vesselId"/>
+
+    <result property="assetName"
+            column="vesselName"/>
+
+    <result property="vesselType"
+            column="vesselType"/>
+
+    <result property="vesselFlag"
+            column="vesselFlag"/>
+
+    <result property="vesselCapacity"
+            column="vesselCapacity"/>
+
+    <result property="vesselStatus"
+            column="vesselStatus"/>
+
+    <!-- Containers -->
+
+    <collection property="containers"
+                ofType="com.crimsonlogic.model.implementationclasses.transportasset.Container">
+
+        <id property="assetId"
+            column="containerId"/>
+
+        <result property="assetName"
+                column="containerName"/>
+
+        <result property="containerStatus"
+                column="containerStatus"/>
+
+    </collection>
+
+</resultMap>
+
+<insert id="addVessel"
+        parameterType="com.crimsonlogic.model.implementationclasses.transportasset.Vessel">
+
+INSERT INTO vessel
+(
+    vesselId,
+    vesselName,
+    vesselStatus,
+    vesselType,
+    vesselFlag,
+    vesselCapacity
+)
+
+VALUES
+(
+    #{assetId},
+    #{assetName},
+    #{vesselStatus},
+    #{vesselType},
+    #{vesselFlag},
+    #{vesselCapacity}
+)
+
+</insert>
+
+<update id="updateVessel"
+        parameterType="com.crimsonlogic.model.implementationclasses.transportasset.Vessel">
+
+UPDATE vessel
+
+SET
+
+vesselName = #{assetName},
+
+vesselStatus = #{vesselStatus},
+
+vesselType = #{vesselType},
+
+vesselFlag = #{vesselFlag},
+
+vesselCapacity = #{vesselCapacity}
+
+WHERE vesselId = #{assetId}
+
+</update>
+
+<update id="deleteVessel">
+
+UPDATE vessel
+
+SET vesselStatus='UNDERMAINTENANCE'
+
+WHERE vesselId=#{vesselId}
+
+</update>
+
+<select id="getVesselById"
+        parameterType="String"
+        resultMap="vesselResultMap">
+
+SELECT
+
+v.vesselId,
+v.vesselName,
+v.vesselStatus,
+v.vesselType,
+v.vesselFlag,
+v.vesselCapacity,
+
+c.containerId,
+c.containerName,
+c.containerStatus
+
+FROM vessel v
+
+LEFT JOIN container c
+ON v.vesselId=c.vesselId
+
+WHERE v.vesselId=#{vesselId}
+
+</select>
+
+<select id="getVesselByName"
+        parameterType="String"
+        resultMap="vesselResultMap">
+
+SELECT
+
+v.vesselId,
+v.vesselName,
+v.vesselStatus,
+v.vesselType,
+v.vesselFlag,
+v.vesselCapacity,
+
+c.containerId,
+c.containerName,
+c.containerStatus
+
+FROM vessel v
+
+LEFT JOIN container c
+ON v.vesselId=c.vesselId
+
+WHERE UPPER(v.vesselName)=#{vesselName}
+
+</select>
+
+<select id="getAllVessels"
+        resultMap="vesselResultMap">
+
+SELECT
+
+v.vesselId,
+v.vesselName,
+v.vesselStatus,
+v.vesselType,
+v.vesselFlag,
+v.vesselCapacity,
+
+c.containerId,
+c.containerName,
+c.containerStatus
+
+FROM vessel v
+
+LEFT JOIN container c
+ON v.vesselId=c.vesselId
+
+ORDER BY v.vesselName
+
+</select>
+<update id="assignContainer">
+
+    UPDATE container
+
+    SET
+
+        vesselId = #{vesselId},
+
+        yardId = NULL,
+
+        containerStatus = 'INTRANSIT'
+
+    WHERE containerId = #{containerId}
+
+</update>
+
+<select id="getAvailableVessels"
+        resultMap="vesselResultMap">
+
+SELECT *
+
+FROM vessel
+
+WHERE
+
+vesselStatus='DOCKED'
+
+AND
+
+vesselType='CONTAINERSHIP'
+
+ORDER BY vesselName
+
+</select>
+
+</mapper>

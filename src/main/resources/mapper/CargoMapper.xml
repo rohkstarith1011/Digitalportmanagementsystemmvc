@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+    <mapper namespace="com.crimsonlogic.dao.CargoDAO">
+
+    <resultMap id="cargoResultMap"
+               type="com.crimsonlogic.model.compositionclasses.logistics.Cargo">
+
+        <id property="cargoId"
+            column="cargoId"/>
+
+        <result property="cargoName"
+                column="cargoName"/>
+
+        <result property="cargoType"
+                column="cargoType"/>
+
+        <result property="cargoWeight"
+                column="cargoWeight"/>
+
+        <result property="destination"
+                column="destination"/>
+
+        <result property="hazardous"
+                column="hazardous"/>
+
+        <result property="cargoStatus"
+                column="cargoStatus"/>
+
+        <association property="customer"
+             javaType="com.crimsonlogic.model.implementationclasses.user.Customer">
+
+    <id property="userId"
+        column="customerId"/>
+
+    <result property="userName"
+            column="customerName"/>
+
+    <result property="userEmail"
+            column="customerEmail"/>
+
+    <result property="userPhNo"
+            column="customerPhNo"/>
+
+    <result property="gstNumber"
+            column="gstNumber"/>
+
+    <result property="companyName"
+            column="companyName"/>
+
+</association>
+
+<!-- Shipment -->
+
+<association property="shipment"
+             javaType="com.crimsonlogic.model.compositionclasses.logistics.Shipment">
+
+    <id property="shipmentId"
+        column="shipmentId"/>
+
+    <!-- Required for assignCargo() -->
+    <result property="shipmentStatus"
+            column="shipmentStatus"/>
+
+</association>
+
+<!-- Container -->
+
+<association property="container"
+             javaType="com.crimsonlogic.model.implementationclasses.transportasset.Container">
+
+    <id property="assetId"
+        column="containerId"/>
+
+    <result property="assetName"
+            column="containerName"/>
+
+</association>
+
+    </resultMap>
+
+    <insert id="addCargo"
+            parameterType="com.crimsonlogic.model.compositionclasses.logistics.Cargo">
+
+        INSERT INTO cargo
+        (
+            cargoId,
+            cargoName,
+            cargoType,
+            cargoWeight,
+            destination,
+            hazardous,
+            cargoStatus,
+            customerId
+        )
+
+        VALUES
+        (
+            #{cargoId},
+            #{cargoName},
+            #{cargoType},
+            #{cargoWeight},
+            #{destination},
+            #{hazardous},
+            #{cargoStatus},
+            #{customer.userId}
+        )
+
+    </insert>
+	<select id="getCargoByIdAndCustomer"
+        resultMap="cargoResultMap">
+
+		    SELECT
+		
+		    c.cargoId,
+		    c.cargoName,
+		    c.cargoType,
+		    c.cargoWeight,
+		    c.destination,
+		    c.hazardous,
+		    c.cargoStatus,
+		
+		    cu.customerId,
+		    cu.customerName,
+		    cu.customerEmail,
+		    cu.customerPhNo,
+		    cu.gstNumber,
+		    cu.companyName,
+		
+		    s.shipmentId,
+		    s.shipmentStatus,
+		
+		    ct.containerId,
+		    ct.containerName
+		
+		FROM cargo c
+		
+		JOIN customer cu
+		ON c.customerId = cu.customerId
+		
+		LEFT JOIN shipment s
+		ON c.shipmentId = s.shipmentId
+		
+		LEFT JOIN container ct
+		ON c.containerId = ct.containerId
+		
+		WHERE c.cargoId = #{cargoId}
+		AND c.customerId = #{customerId}
+
+</select>
+    <update id="updateCargo"
+            parameterType="com.crimsonlogic.model.compositionclasses.logistics.Cargo">
+
+        UPDATE cargo
+
+        SET
+
+        cargoName = #{cargoName},
+
+        cargoType = #{cargoType},
+
+        cargoWeight = #{cargoWeight},
+
+        destination = #{destination},
+
+        hazardous = #{hazardous},
+
+        cargoStatus = #{cargoStatus},
+
+        shipmentId = #{shipment.shipmentId},
+
+        containerId = #{container.assetId}
+
+        WHERE cargoId = #{cargoId}
+
+    </update>
+
+    <update id="cancelCargo"
+        parameterType="String">
+
+    UPDATE cargo
+
+    SET cargoStatus = 'CANCELLED'
+
+    WHERE cargoId = #{cargoId}
+
+</update>
+
+    <select id="getCargoById"
+        parameterType="String"
+        resultMap="cargoResultMap">
+
+		    SELECT
+		
+		    c.cargoId,
+		    c.cargoName,
+		    c.cargoType,
+		    c.cargoWeight,
+		    c.destination,
+		    c.hazardous,
+		    c.cargoStatus,
+		
+		    cu.customerId,
+		    cu.customerName,
+		    cu.customerEmail,
+		    cu.customerPhNo,
+		    cu.gstNumber,
+		    cu.companyName,
+		
+		    s.shipmentId,
+		    s.shipmentStatus,
+		
+		    ct.containerId,
+		    ct.containerName
+		
+		FROM cargo c
+		
+		JOIN customer cu
+		ON c.customerId = cu.customerId
+		
+		LEFT JOIN shipment s
+		ON c.shipmentId = s.shipmentId
+		
+		LEFT JOIN container ct
+		ON c.containerId = ct.containerId
+		
+		WHERE c.cargoId = #{cargoId}
+
+</select>
+
+    <select id="getCargoByCustomer"
+            parameterType="String"
+            resultMap="cargoResultMap">
+			SELECT
+			
+			    c.cargoId,
+			    c.cargoName,
+			    c.cargoType,
+			    c.cargoWeight,
+			    c.destination,
+			    c.hazardous,
+			    c.cargoStatus,
+			
+			    cu.customerId,
+			    cu.customerName,
+			    cu.customerEmail,
+			    cu.customerPhNo,
+			    cu.gstNumber,
+			    cu.companyName,
+			
+			    s.shipmentId,
+			    s.shipmentStatus,
+			
+			    ct.containerId,
+			    ct.containerName
+			
+			FROM cargo c
+			
+			JOIN customer cu
+			ON c.customerId = cu.customerId
+			
+			LEFT JOIN shipment s
+			ON c.shipmentId = s.shipmentId
+			
+			LEFT JOIN container ct
+			ON c.containerId = ct.containerId
+			
+			WHERE c.customerId = #{customerId}
+    </select>
+
+    <select id="getAllCargo"
+            resultMap="cargoResultMap">
+
+		        SELECT
+		
+		    c.cargoId,
+		    c.cargoName,
+		    c.cargoType,
+		    c.cargoWeight,
+		    c.destination,
+		    c.hazardous,
+		    c.cargoStatus,
+		
+		    cu.customerId,
+		    cu.customerName,
+		    cu.customerEmail,
+		    cu.customerPhNo,
+		    cu.gstNumber,
+		    cu.companyName,
+		
+		    s.shipmentId,
+		    s.shipmentStatus,
+		
+		    ct.containerId,
+		    ct.containerName
+		
+		FROM cargo c
+		
+		JOIN customer cu
+		ON c.customerId = cu.customerId
+		
+		LEFT JOIN shipment s
+		ON c.shipmentId = s.shipmentId
+		
+		LEFT JOIN container ct
+		ON c.containerId = ct.containerId
+		
+		ORDER BY c.cargoName
+
+    </select>
+    
+    <update id="assignContainerToCargo"
+        parameterType="com.crimsonlogic.model.compositionclasses.logistics.Cargo">
+
+		UPDATE cargo
+		
+		SET
+		
+		containerId = #{container.assetId,jdbcType=VARCHAR},
+		
+		cargoStatus = #{cargoStatus}
+		
+		WHERE cargoId = #{cargoId}
+
+	</update>
+
+	<update id="assignShipmentToCargo"
+        parameterType="com.crimsonlogic.model.compositionclasses.logistics.Cargo">
+
+    UPDATE cargo
+    SET shipmentId = #{shipment.shipmentId}
+    WHERE cargoId = #{cargoId}
+
+	</update>
+
+	<select id="getCargoByShipment"
+        parameterType="String"
+        resultMap="cargoResultMap">
+
+    SELECT
+
+        c.cargoId,
+        c.cargoName,
+        c.cargoType,
+        c.cargoWeight,
+        c.destination,
+        c.hazardous,
+        c.cargoStatus,
+
+        cu.customerId,
+        cu.customerName,
+        cu.customerEmail,
+        cu.customerPhNo,
+        cu.gstNumber,
+        cu.companyName,
+
+        s.shipmentId,
+        s.shipmentStatus,
+
+        ct.containerId,
+        ct.containerName
+
+    FROM cargo c
+
+    JOIN customer cu
+        ON c.customerId = cu.customerId
+
+    LEFT JOIN shipment s
+        ON c.shipmentId = s.shipmentId
+
+    LEFT JOIN container ct
+        ON c.containerId = ct.containerId
+
+    WHERE c.shipmentId = #{shipmentId}
+
+</select>
+</mapper>

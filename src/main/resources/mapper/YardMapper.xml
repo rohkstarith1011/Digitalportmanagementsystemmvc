@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.crimsonlogic.dao.YardDAO">
+
+    <resultMap id="yardResultMap"
+               type="com.crimsonlogic.model.implementationclasses.portfacility.Yard">
+
+        <id property="facilityId"
+            column="yardId"/>
+
+        <result property="facilityName"
+                column="yardName"/>
+
+        <result property="yardTotalCapacity"
+                column="yardCapacity"/>
+
+        <result property="yardType"
+                column="yardType"/>
+
+        <result property="yardStatus"
+                column="yardStatus"/>
+
+        <association property="port"
+                     javaType="com.crimsonlogic.model.implementationclasses.portfacility.Port">
+
+            <id property="facilityId"
+                column="portId"/>
+
+            <result property="facilityName"
+                    column="portName"/>
+
+            <result property="portCity"
+                    column="portCity"/>
+
+            <result property="portCountry"
+                    column="portCountry"/>
+
+            <result property="portStatus"
+                    column="portStatus"/>
+
+        </association>
+
+    </resultMap>
+
+
+    <select id="getYardById"
+            parameterType="String"
+            resultMap="yardResultMap">
+
+        SELECT
+
+            y.yardId,
+            y.yardName,
+            y.yardCapacity,
+            y.yardType,
+            y.yardStatus,
+
+            p.portId,
+            p.portName,
+            p.portCity,
+            p.portCountry,
+            p.portStatus
+
+        FROM yard y
+
+        JOIN port p
+        ON y.portId = p.portId
+
+        WHERE y.yardId = #{yardId}
+
+    </select>
+
+
+    <select id="getYardByName"
+            parameterType="String"
+            resultMap="yardResultMap">
+
+        SELECT
+
+            y.yardId,
+            y.yardName,
+            y.yardCapacity,
+            y.yardType,
+            y.yardStatus,
+
+            p.portId,
+            p.portName,
+            p.portCity,
+            p.portCountry,
+            p.portStatus
+
+        FROM yard y
+
+        JOIN port p
+        ON y.portId = p.portId
+
+        WHERE UPPER(y.yardName) = #{yardName}
+
+    </select>
+
+
+    <select id="getAllYards"
+            resultMap="yardResultMap">
+
+        SELECT
+
+            y.yardId,
+            y.yardName,
+            y.yardCapacity,
+            y.yardType,
+            y.yardStatus,
+
+            p.portId,
+            p.portName,
+            p.portCity,
+            p.portCountry,
+            p.portStatus
+
+        FROM yard y
+
+        JOIN port p
+        ON y.portId = p.portId
+
+        ORDER BY y.yardId
+
+    </select>
+
+
+    <select id="getYardsByStatus"
+            parameterType="com.crimsonlogic.model.enums.YardStatus"
+            resultMap="yardResultMap">
+
+        SELECT
+
+            y.yardId,
+            y.yardName,
+            y.yardCapacity,
+            y.yardType,
+            y.yardStatus,
+
+            p.portId,
+            p.portName,
+            p.portCity,
+            p.portCountry,
+            p.portStatus
+
+        FROM yard y
+
+        JOIN port p
+        ON y.portId = p.portId
+
+        WHERE y.yardStatus = #{yardStatus}
+
+        ORDER BY y.yardName
+
+    </select>
+
+
+    <select id="getYardsByType"
+            parameterType="com.crimsonlogic.model.enums.YardType"
+            resultMap="yardResultMap">
+
+        SELECT
+
+            y.yardId,
+            y.yardName,
+            y.yardCapacity,
+            y.yardType,
+            y.yardStatus,
+
+            p.portId,
+            p.portName,
+            p.portCity,
+            p.portCountry,
+            p.portStatus
+
+        FROM yard y
+
+        JOIN port p
+        ON y.portId = p.portId
+
+        WHERE y.yardType = #{yardType}
+
+        ORDER BY y.yardName
+
+    </select>
+
+<update id="assignContainerToYard">
+
+    UPDATE container
+
+    SET yardId = #{yardId}
+
+    WHERE containerId = #{containerId}
+
+</update>
+
+<update id="removeContainerFromYard">
+
+    UPDATE container
+
+    SET yardId = NULL
+
+    WHERE containerId = #{containerId}
+
+    AND yardId = #{yardId}
+
+</update>
+
+<select id="getAvailableYardsByPortAndType"
+        resultMap="yardResultMap">
+
+    SELECT
+
+        y.yardId,
+        y.yardName,
+        y.yardCapacity,
+        y.yardType,
+        y.yardStatus,
+
+        p.portId,
+        p.portName,
+        p.portCity,
+        p.portCountry,
+        p.portStatus
+
+    FROM yard y
+
+    JOIN port p
+    ON y.portId = p.portId
+
+    WHERE y.portId = #{portId}
+
+    AND y.yardType = #{yardType}
+
+    AND y.yardStatus = 'AVAILABLE'
+
+    ORDER BY y.yardId
+
+</select>
+
+<insert id="addYard"
+        parameterType="com.crimsonlogic.model.implementationclasses.portfacility.Yard">
+
+    INSERT INTO yard
+    (
+        yardId,
+        yardName,
+        yardType,
+        yardCapacity,
+        yardStatus,
+        portId
+    )
+
+    VALUES
+    (
+        #{facilityId},
+        #{facilityName},
+        #{yardType},
+        #{yardTotalCapacity},
+        #{yardStatus},
+        #{port.facilityId}
+    )
+
+</insert>
+
+<update id="updateYard"
+        parameterType="com.crimsonlogic.model.implementationclasses.portfacility.Yard">
+
+    UPDATE yard
+
+    SET
+        yardName = #{facilityName},
+        yardType = #{yardType},
+        yardCapacity = #{yardTotalCapacity},
+        yardStatus = #{yardStatus},
+        portId = #{port.facilityId}
+
+    WHERE yardId = #{facilityId}
+
+</update>
+
+<update id="deleteYard">
+
+    UPDATE yard
+
+    SET yardStatus = 'UNDERMAINTENANCE'
+
+    WHERE yardId = #{yardId}
+
+</update>
+
+<select id="getUsedCapacity"
+        resultType="double">
+
+    SELECT COALESCE(
+        SUM(maxCapacity),
+        0
+    )
+
+    FROM container
+
+    WHERE yardId = #{yardId}
+
+</select>
+
+</mapper>

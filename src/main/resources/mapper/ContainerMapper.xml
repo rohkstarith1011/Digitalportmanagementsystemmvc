@@ -1,0 +1,360 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.crimsonlogic.dao.ContainerDAO">
+
+    <!-- ========================================================= -->
+    <!-- RESULT MAP -->
+    <!-- ========================================================= -->
+
+    <resultMap id="containerResultMap"
+               type="com.crimsonlogic.model.implementationclasses.transportasset.Container">
+
+        <id property="assetId"
+            column="containerId"/>
+
+        <result property="assetName"
+                column="containerName"/>
+
+        <result property="containerStatus"
+                column="containerStatus"/>
+
+        <result property="containerType"
+                column="containerType"/>
+
+        <result property="containerSize"
+                column="containerSize"/>
+
+        <result property="maxCapacity"
+                column="maxCapacity"/>
+
+        <result property="currentCapacity"
+                column="currentCapacity"/>
+
+        <!-- ================= Vessel ================= -->
+
+        <association property="vessel"
+                     javaType="com.crimsonlogic.model.implementationclasses.transportasset.Vessel">
+
+            <id property="assetId"
+                column="vesselId"/>
+
+            <result property="assetName"
+                    column="vesselName"/>
+
+            <result property="vesselStatus"
+                    column="vesselStatus"/>
+
+        </association>
+
+        <!-- ================= Yard ================= -->
+
+        <association property="yard"
+                     javaType="com.crimsonlogic.model.implementationclasses.portfacility.Yard">
+
+            <id property="facilityId"
+                column="yardId"/>
+
+            <result property="facilityName"
+                    column="yardName"/>
+
+            <result property="yardStatus"
+                    column="yardStatus"/>
+
+        </association>
+
+        <!-- ================= Cargo ================= -->
+
+        <collection property="cargos"
+                    ofType="com.crimsonlogic.model.compositionclasses.logistics.Cargo">
+
+            <id property="cargoId"
+                column="cargoId"/>
+
+            <result property="cargoName"
+                    column="cargoName"/>
+
+            <result property="cargoWeight"
+                    column="cargoWeight"/>
+
+            <result property="cargoType"
+                    column="cargoType"/>
+
+            <result property="cargoStatus"
+                    column="cargoStatus"/>
+                    
+            <association property="shipment"
+             javaType="com.crimsonlogic.model.compositionclasses.logistics.Shipment">
+
+   			 <id property="shipmentId"
+       		 column="shipmentId"/>
+
+			</association>
+
+        </collection>
+
+    </resultMap>
+
+    <!-- ========================================================= -->
+    <!-- INSERT -->
+    <!-- ========================================================= -->
+
+    <insert id="addContainer"
+            parameterType="com.crimsonlogic.model.implementationclasses.transportasset.Container">
+
+        INSERT INTO container
+        (
+            containerId,
+            containerName,
+            containerStatus,
+            containerType,
+            containerSize,
+            maxCapacity,
+            currentCapacity,
+            vesselId,
+            yardId
+        )
+
+        VALUES
+        (
+            #{assetId},
+            #{assetName},
+            #{containerStatus},
+            #{containerType},
+            #{containerSize},
+            #{maxCapacity},
+            #{currentCapacity},
+            NULL,
+            NULL
+        )
+
+    </insert>
+
+    <!-- ========================================================= -->
+    <!-- UPDATE -->
+    <!-- ========================================================= -->
+
+  <update id="updateContainer"
+        parameterType="com.crimsonlogic.model.implementationclasses.transportasset.Container">
+
+    UPDATE container
+
+    SET
+
+        containerName = #{assetName},
+
+        containerStatus = #{containerStatus},
+
+        containerType = #{containerType},
+
+        containerSize = #{containerSize},
+
+        maxCapacity = #{maxCapacity},
+
+        currentCapacity = #{currentCapacity}
+
+    WHERE containerId = #{assetId}
+
+</update>
+
+    <!-- ========================================================= -->
+    <!-- SOFT DELETE -->
+    <!-- ========================================================= -->
+
+    <update id="deleteContainer"
+            parameterType="String">
+
+        UPDATE container
+
+        SET containerStatus = 'MAINTENANCE'
+
+        WHERE containerId = #{containerId}
+
+    </update>
+
+    <!-- ========================================================= -->
+    <!-- GET CONTAINER BY ID -->
+    <!-- ========================================================= -->
+
+    <select id="getContainerById"
+            parameterType="String"
+            resultMap="containerResultMap">
+
+        SELECT
+
+            c.containerId,
+            c.containerName,
+            c.containerStatus,
+            c.containerType,
+            c.containerSize,
+            c.maxCapacity,
+            c.currentCapacity,
+
+            v.vesselId,
+            v.vesselName,
+            v.vesselStatus,
+
+            y.yardId,
+            y.yardName,
+            y.yardStatus,
+
+            cg.cargoId,
+            cg.cargoName,
+            cg.cargoWeight,
+            cg.cargoType,
+            cg.cargoStatus,
+            cg.shipmentId
+
+        FROM container c
+
+        LEFT JOIN vessel v
+        ON c.vesselId = v.vesselId
+
+        LEFT JOIN yard y
+        ON c.yardId = y.yardId
+
+        LEFT JOIN cargo cg
+        ON c.containerId = cg.containerId
+
+        WHERE c.containerId = #{containerId}
+
+    </select>
+
+    <!-- ========================================================= -->
+    <!-- GET CONTAINER BY NAME -->
+    <!-- ========================================================= -->
+
+    <select id="getContainerByName"
+            parameterType="String"
+            resultMap="containerResultMap">
+
+        SELECT
+
+            c.containerId,
+            c.containerName,
+            c.containerStatus,
+            c.containerType,
+            c.containerSize,
+            c.maxCapacity,
+            c.currentCapacity,
+
+            v.vesselId,
+            v.vesselName,
+            v.vesselStatus,
+
+            y.yardId,
+            y.yardName,
+            y.yardStatus,
+
+            cg.cargoId,
+            cg.cargoName,
+            cg.cargoWeight,
+            cg.cargoType,
+            cg.cargoStatus,
+            cg.shipmentId
+
+        FROM container c
+
+        LEFT JOIN vessel v
+        ON c.vesselId = v.vesselId
+
+        LEFT JOIN yard y
+        ON c.yardId = y.yardId
+
+        LEFT JOIN cargo cg
+        ON c.containerId = cg.containerId
+
+        WHERE UPPER(c.containerName) = #{containerName}
+
+    </select>
+
+    <!-- ========================================================= -->
+    <!-- GET ALL CONTAINERS -->
+    <!-- ========================================================= -->
+
+    <select id="getAllContainers"
+            resultMap="containerResultMap">
+
+        SELECT
+
+            c.containerId,
+            c.containerName,
+            c.containerStatus,
+            c.containerType,
+            c.containerSize,
+            c.maxCapacity,
+            c.currentCapacity,
+
+            v.vesselId,
+            v.vesselName,
+            v.vesselStatus,
+
+            y.yardId,
+            y.yardName,
+            y.yardStatus,
+
+            cg.cargoId,
+            cg.cargoName,
+            cg.cargoWeight,
+            cg.cargoType,
+            cg.cargoStatus,
+            cg.shipmentId
+
+        FROM container c
+
+        LEFT JOIN vessel v
+        ON c.vesselId = v.vesselId
+
+        LEFT JOIN yard y
+        ON c.yardId = y.yardId
+
+        LEFT JOIN cargo cg
+        ON c.containerId = cg.containerId
+
+        ORDER BY c.containerName
+
+    </select>
+	<update id="assignVessel">
+
+		UPDATE container
+		
+		SET
+		
+		    vesselId = #{vesselId},
+		
+		    yardId = NULL,
+		
+		    containerStatus = 'INTRANSIT'
+		
+		WHERE containerId = #{containerId}
+
+	</update>
+	
+	<update id="assignYard">
+	
+	UPDATE container
+
+	SET yardId = #{yardId}
+
+	WHERE containerId = #{containerId}
+	
+	</update>
+	
+	<update id="loadContainer"
+        parameterType="com.crimsonlogic.model.implementationclasses.transportasset.Container">
+
+    UPDATE container
+
+    SET
+
+        currentCapacity = #{currentCapacity},
+
+        containerStatus = #{containerStatus}
+
+    WHERE containerId = #{assetId}
+
+</update>
+</mapper>

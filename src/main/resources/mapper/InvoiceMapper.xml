@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.crimsonlogic.dao.InvoiceDAO">
+
+    <!-- ========================================================= -->
+    <!-- RESULT MAP -->
+    <!-- ========================================================= -->
+
+    <resultMap id="invoiceResultMap"
+               type="com.crimsonlogic.model.compositionclasses.administration.Invoice">
+
+        <id property="invoiceId"
+            column="invoiceId"/>
+
+        <result property="cargoHandlingCharge"
+                column="cargoHandlingCharge"/>
+
+        <result property="storageCharge"
+                column="storageCharge"/>
+
+        <result property="totalAmount"
+                column="totalAmount"/>
+
+        <result property="paymentStatus"
+                column="paymentStatus"/>
+
+        <result property="paymentMethod"
+                column="paymentMethod"/>
+
+        <result property="invoiceDateTime"
+                column="invoiceDateTime"/>
+
+        <association property="shipment"
+                     javaType="com.crimsonlogic.model.compositionclasses.logistics.Shipment">
+
+            <id property="shipmentId"
+                column="shipmentId"/>
+
+        </association>
+
+    </resultMap>
+
+
+    <!-- ========================================================= -->
+    <!-- INSERT INVOICE -->
+    <!-- ========================================================= -->
+
+    <insert id="addInvoice"
+            parameterType="com.crimsonlogic.model.compositionclasses.administration.Invoice">
+
+        INSERT INTO invoice
+        (
+            invoiceId,
+            cargoHandlingCharge,
+            storageCharge,
+            totalAmount,
+            paymentStatus,
+            paymentMethod,
+            shipmentId
+        )
+
+        VALUES
+        (
+            #{invoiceId},
+            #{cargoHandlingCharge},
+            #{storageCharge},
+            #{totalAmount},
+            #{paymentStatus},
+            #{paymentMethod},
+            #{shipment.shipmentId}
+        )
+
+    </insert>
+
+
+    <!-- ========================================================= -->
+    <!-- UPDATE INVOICE -->
+    <!-- ========================================================= -->
+
+    <update id="updateInvoice"
+            parameterType="com.crimsonlogic.model.compositionclasses.administration.Invoice">
+
+        UPDATE invoice
+
+        SET
+            cargoHandlingCharge = #{cargoHandlingCharge},
+            storageCharge = #{storageCharge},
+            totalAmount = #{totalAmount},
+            paymentStatus = #{paymentStatus},
+            paymentMethod = #{paymentMethod}
+
+        WHERE invoiceId = #{invoiceId}
+
+    </update>
+
+
+    <!-- ========================================================= -->
+    <!-- GET INVOICE BY ID -->
+    <!-- ========================================================= -->
+
+    <select id="getInvoiceById"
+            parameterType="String"
+            resultMap="invoiceResultMap">
+
+        SELECT
+            invoiceId,
+            cargoHandlingCharge,
+            storageCharge,
+            totalAmount,
+            paymentStatus,
+            paymentMethod,
+            shipmentId
+        FROM invoice
+        WHERE invoiceId = #{invoiceId}
+
+    </select>
+
+
+    <!-- ========================================================= -->
+    <!-- GET INVOICE BY SHIPMENT -->
+    <!-- ========================================================= -->
+
+    <select id="getInvoiceByShipmentId"
+            parameterType="String"
+            resultMap="invoiceResultMap">
+
+        SELECT
+            invoiceId,
+            cargoHandlingCharge,
+            storageCharge,
+            totalAmount,
+            paymentStatus,
+            paymentMethod,
+            shipmentId
+        FROM invoice
+        WHERE shipmentId = #{shipmentId}
+
+    </select>
+
+
+    <!-- ========================================================= -->
+    <!-- GET ALL INVOICES -->
+    <!-- ========================================================= -->
+
+    <select id="getAllInvoices"
+            resultMap="invoiceResultMap">
+
+        SELECT
+            invoiceId,
+            cargoHandlingCharge,
+            storageCharge,
+            totalAmount,
+            paymentStatus,
+            paymentMethod,
+            shipmentId
+        FROM invoice
+        ORDER BY invoiceId
+
+    </select>
+
+</mapper>

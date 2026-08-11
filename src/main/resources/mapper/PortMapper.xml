@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.crimsonlogic.dao.PortDAO">
+<resultMap id="portResultMap"
+           type="com.crimsonlogic.model.implementationclasses.portfacility.Port">
+
+    <id property="facilityId" column="portId"/>
+
+    <result property="facilityName" column="portName"/>
+
+    <result property="portCity" column="portCity"/>
+
+    <result property="portCountry" column="portCountry"/>
+
+    <result property="portStatus" column="portStatus"/>
+</resultMap>
+<select id="getPortById"
+        parameterType="String"
+        resultMap="portResultMap">
+
+    SELECT
+        portId,
+        portName,
+        portCity,
+        portCountry,
+        portStatus
+    FROM port
+    WHERE portId = #{portId}
+
+</select>
+<select id="getPortByName"
+        parameterType="String"
+        resultMap="portResultMap">
+
+    SELECT
+        portId,
+        portName,
+        portCity,
+        portCountry,
+        portStatus
+    FROM port
+    WHERE UPPER(portName)=#{portName}
+
+</select>
+<select id="getAllPorts"
+        resultMap="portResultMap">
+
+    SELECT
+        portId,
+        portName,
+        portCity,
+        portCountry,
+        portStatus
+    FROM port
+    ORDER BY portName
+
+</select>
+
+</mapper>

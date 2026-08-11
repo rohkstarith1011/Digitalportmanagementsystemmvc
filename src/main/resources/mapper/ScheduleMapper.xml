@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.crimsonlogic.dao.ScheduleDAO">
+	<resultMap id="scheduleResultMap"
+		type="com.crimsonlogic.model.compositionclasses.logistics.Schedule">
+
+		<id property="scheduleId" column="scheduleId" />
+
+		<result property="departureDateTime" column="departureDate" />
+
+		<result property="arrivalDateTime" column="arrivalDate" />
+
+		<result property="scheduleStatus" column="scheduleStatus" />
+
+		<association property="vessel"
+			javaType="com.crimsonlogic.model.implementationclasses.transportasset.Vessel">
+
+			<id property="assetId" column="vesselId" />
+
+		</association>
+
+		<association property="berth"
+			javaType="com.crimsonlogic.model.implementationclasses.portfacility.Berth">
+
+			<id property="facilityId" column="berthId" />
+
+		</association>
+
+		<association property="fromPort"
+			javaType="com.crimsonlogic.model.implementationclasses.portfacility.Port">
+
+			<id property="facilityId" column="fromPortId" />
+
+			<result property="facilityName" column="fromPortName" />
+
+			<result property="portCountry" column="fromPortCountry" />
+
+		</association>
+
+		<association property="toPort"
+			javaType="com.crimsonlogic.model.implementationclasses.portfacility.Port">
+
+			<id property="facilityId" column="toPortId" />
+
+			<result property="facilityName" column="toPortName" />
+
+			<result property="portCountry" column="toPortCountry" />
+
+		</association>
+
+
+
+	</resultMap>
+	<insert id="addSchedule"
+		parameterType="com.crimsonlogic.model.compositionclasses.logistics.Schedule">
+
+		INSERT INTO schedule
+		(
+		scheduleId,
+		arrivalDate,
+		departureDate,
+		scheduleStatus,
+		vesselId,
+		berthId,
+		fromPortId,
+		toPortId
+		)
+		VALUES
+		(
+		#{scheduleId},
+		#{arrivalDateTime},
+		#{departureDateTime},
+		#{scheduleStatus},
+		NULL,
+		NULL,
+		#{fromPort.facilityId},
+		#{toPort.facilityId}
+		)
+
+	</insert>
+
+	<update id="updateSchedule"
+		parameterType="com.crimsonlogic.model.compositionclasses.logistics.Schedule">
+
+		UPDATE schedule
+
+		SET
+
+		arrivalDate = #{arrivalDateTime},
+
+		departureDate = #{departureDateTime},
+
+		scheduleStatus = #{scheduleStatus},
+
+		fromPortId = #{fromPort.facilityId},
+
+		toPortId = #{toPort.facilityId}
+
+		WHERE scheduleId = #{scheduleId}
+
+	</update>
+	<update id="cancelSchedule" parameterType="String">
+
+		UPDATE schedule
+
+		SET scheduleStatus = 'CANCELLED'
+
+		WHERE scheduleId = #{scheduleId}
+
+	</update>
+	<select id="getScheduleById" parameterType="String"
+		resultMap="scheduleResultMap">
+
+		SELECT
+
+		s.scheduleId,
+
+		s.arrivalDate,
+
+		s.departureDate,
+
+		s.scheduleStatus,
+
+		s.vesselId,
+
+		s.berthId,
+
+		s.fromPortId,
+
+		fp.portName AS fromPortName,
+		fp.portCountry AS fromPortCountry,
+
+		s.toPortId,
+
+		tp.portName AS toPortName,
+		tp.portCountry AS toPortCountry
+
+		FROM schedule s
+
+		LEFT JOIN port fp
+		ON s.fromPortId = fp.portId
+
+		LEFT JOIN port tp
+		ON s.toPortId = tp.portId
+
+		WHERE s.scheduleId = #{scheduleId}
+
+	</select>
+	<select id="getAllSchedules" resultMap="scheduleResultMap">
+
+		SELECT
+
+		s.scheduleId,
+
+		s.arrivalDate,
+
+		s.departureDate,
+
+		s.scheduleStatus,
+
+		s.vesselId,
+
+		s.berthId,
+
+		s.fromPortId,
+
+		fp.portName AS fromPortName,
+
+		s.toPortId,
+
+		tp.portName AS toPortName
+
+		FROM schedule s
+
+		LEFT JOIN port fp
+		ON s.fromPortId = fp.portId
+
+		LEFT JOIN port tp
+		ON s.toPortId = tp.portId
+
+		ORDER BY s.departureDate ASC
+
+	</select>
+	<update id="assignVesselToSchedule">
+
+		UPDATE schedule
+
+		SET vesselId = #{vesselId}
+
+		WHERE scheduleId = #{scheduleId}
+
+	</update>
+
+	<update id="assignBerthToSchedule">
+
+		UPDATE schedule
+
+		SET berthId = #{berthId}
+
+		WHERE scheduleId = #{scheduleId}
+
+	</update>
+
+	<select id="hasBerthScheduleConflict" resultType="boolean">
+
+		SELECT COUNT(*) > 0
+
+		FROM schedule
+
+		WHERE berthId = #{berthId}
+
+		AND scheduleStatus != 'CANCELLED'
+
+    <![CDATA[
+    AND departureDate < #{arrivalDate}
+    AND arrivalDate > #{departureDate}
+    ]]>
+
+	</select>
+
+</mapper>
+        

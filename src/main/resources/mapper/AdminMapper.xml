@@ -1,0 +1,100 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.crimsonlogic.dao.AdminDAO">
+
+    <resultMap id="adminResultMap"
+               type="com.crimsonlogic.model.implementationclasses.user.Admin">
+
+        <id property="userId" column="adminId"/>
+
+        <result property="userName" column="adminName"/>
+
+        <result property="userEmail" column="adminEmail"/>
+
+        <result property="password" column="adminPassword"/>
+
+        <result property="userPhNo" column="adminPhNo"/>
+
+        <result property="joiningDate" column="joiningDate"/>
+
+    </resultMap>
+
+
+    <select id="authenticate"
+            parameterType="com.crimsonlogic.model.implementationclasses.user.Admin"
+            resultMap="adminResultMap">
+
+        SELECT adminId,
+        adminName,
+        adminEmail,
+        adminPassword,
+        adminPhNo,
+        joiningDate
+        FROM admin
+        WHERE adminEmail = #{userEmail}
+        AND adminPassword = #{password}
+
+    </select>
+
+
+    <update id="updateAdmin"
+            parameterType="com.crimsonlogic.model.implementationclasses.user.Admin">
+
+        UPDATE admin
+        SET adminName = #{userName},
+        adminEmail = #{userEmail},
+        adminPassword = #{password},
+        adminPhNo = #{userPhNo}
+        WHERE adminId = #{userId}
+
+    </update>
+
+
+    <select id="getAdminById"
+            parameterType="String"
+            resultMap="adminResultMap">
+
+        SELECT adminId,
+        adminName,
+        adminEmail,
+        adminPassword,
+        adminPhNo,
+        joiningDate
+        FROM admin
+        WHERE adminId = #{adminId}
+
+    </select>
+    <select id="getAdminByName"
+            parameterType="String"
+            resultMap="adminResultMap">
+
+        SELECT adminId,
+        adminName,
+        adminEmail,
+        adminPassword,
+        adminPhNo,
+        joiningDate
+        FROM admin
+        WHERE UPPER(adminName)=#{adminName}
+
+    </select>
+
+    <select id="getAllAdmins"
+            resultMap="adminResultMap">
+
+        SELECT adminId,
+        adminName,
+        adminEmail,
+        adminPassword,
+        adminPhNo,
+        joiningDate
+        FROM admin
+        ORDER BY adminName
+
+    </select>
+
+</mapper>

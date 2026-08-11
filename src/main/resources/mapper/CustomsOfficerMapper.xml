@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.crimsonlogic.dao.CustomsOfficerDAO">
+
+<resultMap id="customsOfficerResultMap"
+           type="com.crimsonlogic.model.implementationclasses.user.CustomsOfficer">
+
+    <id property="userId"
+        column="customsOfficerId"/>
+
+    <result property="userName"
+            column="customsOfficerName"/>
+
+    <result property="userEmail"
+            column="customsOfficerEmail"/>
+
+    <result property="userPhNo"
+            column="customsOfficerPhNo"/>
+
+    <result property="password"
+            column="customsOfficerPassword"/>
+
+    <result property="licenseNumber"
+            column="licenseNumber"/>
+
+    <result property="inspectionZone"
+            column="inspectionZone"/>
+
+    <result property="customsOfficerStatus"
+            column="customsofficerstatus"/>
+
+</resultMap>
+
+<select id="authenticate"
+        parameterType="com.crimsonlogic.model.implementationclasses.user.CustomsOfficer"
+        resultMap="customsOfficerResultMap">
+
+    SELECT *
+
+    FROM customsofficer
+
+    WHERE customsOfficerEmail = #{userEmail}
+
+    AND customsOfficerPassword = #{password}
+
+    AND customsOfficerStatus = 'ACTIVE'
+
+</select>
+
+<insert id="addCustomsOfficer"
+        parameterType="com.crimsonlogic.model.implementationclasses.user.CustomsOfficer">
+
+    INSERT INTO customsofficer
+    (
+        customsOfficerId,
+        customsOfficerName,
+        customsOfficerEmail,
+        customsOfficerPhNo,
+        customsOfficerPassword,
+        licenseNumber,
+        inspectionZone,
+        customsOfficerStatus
+    )
+
+    VALUES
+    (
+        #{userId},
+        #{userName},
+        #{userEmail},
+        #{userPhNo},
+        #{password},
+        #{licenseNumber},
+        #{inspectionZone},
+        #{customsOfficerStatus}
+    )
+
+</insert>
+
+<update id="updateCustomsOfficer"
+        parameterType="com.crimsonlogic.model.implementationclasses.user.CustomsOfficer">
+
+    UPDATE customsofficer
+
+    SET
+
+        customsOfficerName = #{userName},
+
+        customsOfficerEmail = #{userEmail},
+
+        customsOfficerPhNo = #{userPhNo},
+
+        customsOfficerPassword = #{password},
+
+        licenseNumber = #{licenseNumber},
+
+        inspectionZone = #{inspectionZone},
+
+        customsOfficerStatus = #{customsOfficerStatus}
+
+    WHERE customsOfficerId = #{userId}
+
+</update>
+
+<update id="deleteCustomsOfficer"
+        parameterType="String">
+
+    UPDATE customsofficer
+
+    SET customsOfficerStatus='INACTIVE'
+
+    WHERE customsOfficerId=#{customsOfficerId}
+
+</update>
+
+<select id="getCustomsOfficerById"
+        parameterType="String"
+        resultMap="customsOfficerResultMap">
+
+    SELECT *
+
+    FROM customsofficer
+
+    WHERE customsOfficerId=#{customsOfficerId}
+
+</select>
+
+<select id="getCustomsOfficerByName"
+        parameterType="String"
+        resultMap="customsOfficerResultMap">
+
+    SELECT *
+
+    FROM customsofficer
+
+    WHERE UPPER(customsOfficerName)=#{customsOfficerName}
+
+</select>
+
+<select id="getAllCustomsOfficers"
+        resultMap="customsOfficerResultMap">
+
+    SELECT *
+
+    FROM customsofficer
+
+    ORDER BY customsOfficerName
+
+</select>
+
+
+
+
+
+</mapper>

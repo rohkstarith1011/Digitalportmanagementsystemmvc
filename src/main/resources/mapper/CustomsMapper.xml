@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+ <mapper namespace="com.crimsonlogic.dao.CustomsDAO">
+ <resultMap id="customsResultMap"
+           type="com.crimsonlogic.model.compositionclasses.administration.CustomsClearance">
+
+    <id property="clearanceId"
+        column="clearanceId"/>
+
+    <result property="inspectionDateTime"
+            column="inspectionDate"/>
+
+    <result property="clearanceDateTime"
+            column="clearanceDate"/>
+
+    <result property="clearanceStatus"
+            column="clearanceStatus"/>
+
+    <association property="shipment"
+                 javaType="com.crimsonlogic.model.compositionclasses.logistics.Shipment">
+
+        <id property="shipmentId"
+            column="shipmentId"/>
+
+    </association>
+
+    <association property="customsOfficer"
+                 javaType="com.crimsonlogic.model.implementationclasses.user.CustomsOfficer">
+
+        <id property="userId"
+            column="customsOfficerId"/>
+
+        <result property="userName"
+                column="officerName"/>
+
+        <result property="userEmail"
+                column="officerEmail"/>
+
+        <result property="userPhNo"
+                column="officerPhNo"/>
+
+    </association>
+
+</resultMap>
+ <insert id="addClearance"
+        parameterType="com.crimsonlogic.model.compositionclasses.administration.CustomsClearance">
+
+    INSERT INTO customsclearance
+    (
+        clearanceId,
+        inspectionDate,
+        clearanceDate,
+        clearanceStatus,
+        shipmentId,
+        customsOfficerId
+    )
+
+    VALUES
+    (
+        #{clearanceId},
+        #{inspectionDateTime},
+        NULL,
+        #{clearanceStatus},
+        #{shipment.shipmentId},
+        #{customsOfficer.userId}
+    )
+
+</insert>
+<update id="updateClearance"
+        parameterType="com.crimsonlogic.model.compositionclasses.administration.CustomsClearance">
+
+    UPDATE customsclearance
+
+    SET
+
+        clearanceDate = #{clearanceDateTime},
+
+        clearanceStatus = #{clearanceStatus}
+
+    WHERE clearanceId = #{clearanceId}
+
+</update>
+<select id="getClearanceById"
+        parameterType="String"
+        resultMap="customsResultMap">
+
+    SELECT
+
+        cc.clearanceId,
+        cc.inspectionDate,
+        cc.clearanceDate,
+        cc.clearanceStatus,
+
+        cc.shipmentId,
+
+        co.customsOfficerId,
+        co.officerName,
+        co.officerEmail,
+        co.officerPhNo
+
+    FROM customsclearance cc
+
+    JOIN customsofficer co
+        ON cc.customsOfficerId = co.customsOfficerId
+
+    WHERE cc.clearanceId = #{clearanceId}
+
+</select>
+<select id="getClearanceByShipment"
+        parameterType="String"
+        resultMap="customsResultMap">
+
+    SELECT
+
+        cc.clearanceId,
+        cc.inspectionDate,
+        cc.clearanceDate,
+        cc.clearanceStatus,
+
+        cc.shipmentId,
+
+        co.customsOfficerId,
+        co.officerName,
+        co.officerEmail,
+        co.officerPhNo
+
+    FROM customsclearance cc
+
+    JOIN customsofficer co
+        ON cc.customsOfficerId = co.customsOfficerId
+
+    WHERE cc.shipmentId = #{shipmentId}
+
+</select>
+<select id="getAllClearances"
+        resultMap="customsResultMap">
+
+    SELECT
+
+        cc.clearanceId,
+        cc.inspectionDate,
+        cc.clearanceDate,
+        cc.clearanceStatus,
+
+        cc.shipmentId,
+
+        co.customsOfficerId,
+        co.officerName,
+        co.officerEmail,
+        co.officerPhNo
+
+    FROM customsclearance cc
+
+    JOIN customsofficer co
+        ON cc.customsOfficerId = co.customsOfficerId
+
+    ORDER BY cc.inspectionDate DESC
+
+</select>
+ </mapper>       

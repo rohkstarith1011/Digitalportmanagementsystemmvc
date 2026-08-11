@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.crimsonlogic.dao.ShipmentDAO">
+
+    <!-- ===================== RESULT MAP ===================== -->
+
+    <resultMap id="shipmentResultMap"
+               type="com.crimsonlogic.model.compositionclasses.logistics.Shipment">
+
+        <id property="shipmentId"
+            column="shipmentId"/>
+
+        <result property="shipmentDate"
+                column="shipmentDate"/>
+
+        <result property="expectedDeliveryDate"
+                column="expectedDeliveryDate"/>
+
+        <result property="shipmentStatus"
+                column="shipmentStatus"/>
+
+        <association property="customer"
+                     javaType="com.crimsonlogic.model.implementationclasses.user.Customer">
+
+            <id property="userId"
+                column="customerId"/>
+
+            <result property="userName"
+                    column="customerName"/>
+
+            <result property="userEmail"
+                    column="customerEmail"/>
+
+            <result property="userPhNo"
+                    column="customerPhNo"/>
+
+            <result property="gstNumber"
+                    column="gstNumber"/>
+
+            <result property="companyName"
+                    column="companyName"/>
+
+        </association>
+
+        <association property="schedule"
+                     javaType="com.crimsonlogic.model.compositionclasses.logistics.Schedule">
+
+            <id property="scheduleId"
+                column="scheduleId"/>
+
+        </association>
+
+    </resultMap>
+
+
+    <!-- ===================== INSERT ===================== -->
+
+    <insert id="addShipment"
+            parameterType="com.crimsonlogic.model.compositionclasses.logistics.Shipment">
+
+        INSERT INTO shipment
+        (
+            shipmentId,
+            shipmentDate,
+            expectedDeliveryDate,
+            shipmentStatus,
+            customerId,
+            scheduleId
+        )
+
+        VALUES
+        (
+            #{shipmentId},
+            #{shipmentDate},
+            #{expectedDeliveryDate},
+            #{shipmentStatus},
+            #{customer.userId},
+            NULL
+        )
+
+    </insert>
+
+
+    <!-- ===================== UPDATE ===================== -->
+
+    <update id="updateShipment"
+            parameterType="com.crimsonlogic.model.compositionclasses.logistics.Shipment">
+
+        UPDATE shipment
+
+        SET
+
+            expectedDeliveryDate = #{expectedDeliveryDate},
+
+            shipmentStatus = #{shipmentStatus}
+
+        WHERE shipmentId = #{shipmentId}
+
+    </update>
+
+
+    <!-- ===================== SOFT DELETE ===================== -->
+
+    <update id="cancelShipmentByCustomer">
+
+    UPDATE shipment
+
+    SET shipmentStatus = 'CANCELLED'
+
+    WHERE shipmentId = #{shipmentId}
+      AND customerId = #{customerId}
+
+</update>
+
+
+    <!-- ===================== GET BY ID ===================== -->
+
+    <select id="getShipmentById"
+            parameterType="String"
+            resultMap="shipmentResultMap">
+
+        SELECT
+
+            s.shipmentId,
+            s.shipmentDate,
+            s.expectedDeliveryDate,
+            s.shipmentStatus,
+
+            c.customerId,
+            c.customerName,
+            c.customerEmail,
+            c.customerPhNo,
+            c.gstNumber,
+            c.companyName,
+
+            sc.scheduleId
+
+        FROM shipment s
+
+        INNER JOIN customer c
+            ON s.customerId = c.customerId
+
+        LEFT JOIN schedule sc
+            ON s.scheduleId = sc.scheduleId
+
+        WHERE s.shipmentId = #{shipmentId}
+
+    </select>
+
+
+    <!-- ===================== GET BY CUSTOMER ===================== -->
+
+    <select id="getShipmentByCustomer"
+            parameterType="String"
+            resultMap="shipmentResultMap">
+
+        SELECT
+
+            s.shipmentId,
+            s.shipmentDate,
+            s.expectedDeliveryDate,
+            s.shipmentStatus,
+
+            c.customerId,
+            c.customerName,
+            c.customerEmail,
+            c.customerPhNo,
+            c.gstNumber,
+            c.companyName,
+
+            sc.scheduleId
+
+        FROM shipment s
+
+        INNER JOIN customer c
+            ON s.customerId = c.customerId
+
+        LEFT JOIN schedule sc
+            ON s.scheduleId = sc.scheduleId
+
+        WHERE s.customerId = #{customerId}
+
+        ORDER BY
+            s.shipmentDate DESC,
+            s.shipmentId ASC
+
+    </select>
+
+
+    <!-- ===================== GET ALL ===================== -->
+
+    <select id="getAllShipments"
+            resultMap="shipmentResultMap">
+
+        SELECT
+
+            s.shipmentId,
+            s.shipmentDate,
+            s.expectedDeliveryDate,
+            s.shipmentStatus,
+
+            c.customerId,
+            c.customerName,
+            c.customerEmail,
+            c.customerPhNo,
+            c.gstNumber,
+            c.companyName,
+
+            sc.scheduleId
+
+        FROM shipment s
+
+        INNER JOIN customer c
+            ON s.customerId = c.customerId
+
+        LEFT JOIN schedule sc
+            ON s.scheduleId = sc.scheduleId
+
+        ORDER BY
+            s.shipmentDate DESC,
+            s.shipmentId ASC
+
+    </select>
+    <update id="assignScheduleToShipment"
+        parameterType="com.crimsonlogic.model.compositionclasses.logistics.Shipment">
+
+    UPDATE shipment
+
+    SET scheduleId = #{schedule.scheduleId}
+
+    WHERE shipmentId = #{shipmentId}
+
+</update>
+<select id="getShipmentBySchedule"
+        parameterType="String"
+        resultMap="shipmentResultMap">
+
+    SELECT
+
+        s.shipmentId,
+        s.shipmentDate,
+        s.expectedDeliveryDate,
+        s.shipmentStatus,
+
+        c.customerId,
+        c.customerName,
+        c.customerEmail,
+        c.customerPhNo,
+        c.gstNumber,
+        c.companyName,
+
+        sc.scheduleId
+
+    FROM shipment s
+
+    INNER JOIN customer c
+        ON s.customerId = c.customerId
+
+    LEFT JOIN schedule sc
+        ON s.scheduleId = sc.scheduleId
+
+    WHERE s.scheduleId = #{scheduleId}
+
+</select>
+<select id="getShipmentByIdAndCustomer"
+        resultMap="shipmentResultMap">
+
+    SELECT
+        s.shipmentId,
+        s.shipmentDate,
+        s.expectedDeliveryDate,
+        s.shipmentStatus,
+
+        c.customerId,
+        c.customerName,
+        c.customerEmail,
+        c.customerPhNo,
+        c.gstNumber,
+        c.companyName,
+
+        sc.scheduleId
+
+    FROM shipment s
+
+    INNER JOIN customer c
+        ON s.customerId = c.customerId
+
+    LEFT JOIN schedule sc
+        ON s.scheduleId = sc.scheduleId
+
+    WHERE s.shipmentId = #{shipmentId}
+      AND s.customerId = #{customerId}
+
+</select>
+</mapper>

@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.crimsonlogic.dao.CustomerDAO">
+
+    <resultMap id="customerResultMap"
+               type="com.crimsonlogic.model.implementationclasses.user.Customer">
+
+        <id property="userId"
+            column="customerId"/>
+
+        <result property="userName"
+                column="customerName"/>
+
+        <result property="userEmail"
+                column="customerEmail"/>
+
+        <result property="userPhNo"
+                column="customerPhNo"/>
+
+        <result property="password"
+                column="customerPassword"/>
+
+        <result property="gstNumber"
+                column="gstNumber"/>
+
+        <result property="companyName"
+                column="companyName"/>
+
+    </resultMap>
+
+
+    <select id="authenticate"
+            parameterType="com.crimsonlogic.model.implementationclasses.user.Customer"
+            resultMap="customerResultMap">
+
+        SELECT
+            customerId,
+            customerName,
+            customerEmail,
+            customerPhNo,
+            customerPassword,
+            gstNumber,
+            companyName
+        FROM customer
+        WHERE customerEmail = #{userEmail}
+        AND customerPassword = #{password}
+
+    </select>
+
+	
+
+    <insert id="addCustomer"
+            parameterType="com.crimsonlogic.model.implementationclasses.user.Customer">
+
+        INSERT INTO customer
+        (
+            customerId,
+            customerName,
+            customerEmail,
+            customerPhNo,
+            customerPassword,
+            gstNumber,
+            companyName
+        )
+
+        VALUES
+        (
+            #{userId},
+            #{userName},
+            #{userEmail},
+            #{userPhNo},
+            #{password},
+            #{gstNumber},
+            #{companyName}
+        )
+
+    </insert>
+
+
+    <update id="updateCustomer"
+            parameterType="com.crimsonlogic.model.implementationclasses.user.Customer">
+
+        UPDATE customer
+
+        SET
+
+        customerName = #{userName},
+
+        customerEmail = #{userEmail},
+
+        customerPhNo = #{userPhNo},
+
+        customerPassword = #{password},
+
+        gstNumber = #{gstNumber},
+
+        companyName = #{companyName}
+
+        WHERE customerId = #{userId}
+
+    </update>
+
+
+    <delete id="deleteCustomer"
+            parameterType="String">
+
+        DELETE
+        FROM customer
+        WHERE customerId = #{customerId}
+
+    </delete>
+
+
+    <select id="getCustomerById"
+            parameterType="String"
+            resultMap="customerResultMap">
+
+        SELECT
+            customerId,
+            customerName,
+            customerEmail,
+            customerPhNo,
+            customerPassword,
+            gstNumber,
+            companyName
+        FROM customer
+        WHERE customerId = #{customerId}
+
+    </select>
+
+
+    <select id="getCustomerByName"
+            parameterType="String"
+            resultMap="customerResultMap">
+
+        SELECT
+            customerId,
+            customerName,
+            customerEmail,
+            customerPhNo,
+            customerPassword,
+            gstNumber,
+            companyName
+        FROM customer
+        WHERE UPPER(customerName)=#{customerName}
+
+    </select>
+
+
+    <select id="getAllCustomers"
+            resultMap="customerResultMap">
+
+        SELECT
+            customerId,
+            customerName,
+            customerEmail,
+            customerPhNo,
+            customerPassword,
+            gstNumber,
+            companyName
+        FROM customer
+        ORDER BY customerName
+
+    </select>
+
+</mapper>

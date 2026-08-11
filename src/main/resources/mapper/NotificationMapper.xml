@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.crimsonlogic.dao.NotificationDAO">
+
+    <!-- ========================================================= -->
+    <!-- RESULT MAP -->
+    <!-- ========================================================= -->
+
+    <resultMap id="notificationResultMap"
+               type="com.crimsonlogic.model.compositionclasses.administration.Notification">
+
+        <id property="notificationId"
+            column="notificationId"/>
+
+        <result property="notificationType"
+                column="notificationType"/>
+
+        <result property="notificationStatus"
+                column="notificationStatus"/>
+
+        <result property="message"
+                column="message"/>
+
+        <result property="notificationDateTime"
+                column="notificationDateTime"/>
+
+        <association property="shipment"
+                     javaType="com.crimsonlogic.model.compositionclasses.logistics.Shipment">
+
+            <id property="shipmentId"
+                column="shipmentId"/>
+
+        </association>
+
+    </resultMap>
+
+
+    <!-- ========================================================= -->
+    <!-- ADD NOTIFICATION -->
+    <!-- ========================================================= -->
+
+    <insert id="addNotification"
+            parameterType="com.crimsonlogic.model.compositionclasses.administration.Notification">
+
+        INSERT INTO notification
+        (
+            notificationId,
+            notificationType,
+            notificationStatus,
+            message,
+            notificationDateTime,
+            shipmentId
+        )
+
+        VALUES
+        (
+            #{notificationId},
+            #{notificationType},
+            #{notificationStatus},
+            #{message},
+            #{notificationDateTime},
+            #{shipment.shipmentId}
+        )
+
+    </insert>
+
+
+    <!-- ========================================================= -->
+    <!-- UPDATE NOTIFICATION -->
+    <!-- ========================================================= -->
+
+    <update id="updateNotification"
+            parameterType="com.crimsonlogic.model.compositionclasses.administration.Notification">
+
+        UPDATE notification
+
+        SET
+            notificationType = #{notificationType},
+            notificationStatus = #{notificationStatus},
+            message = #{message},
+            notificationDateTime = #{notificationDateTime}
+
+        WHERE notificationId = #{notificationId}
+
+    </update>
+
+
+    <!-- ========================================================= -->
+    <!-- GET BY ID -->
+    <!-- ========================================================= -->
+
+    <select id="getNotificationById"
+            parameterType="String"
+            resultMap="notificationResultMap">
+
+        SELECT
+            notificationId,
+            notificationType,
+            notificationStatus,
+            message,
+            notificationDateTime,
+            shipmentId
+
+        FROM notification
+
+        WHERE notificationId = #{notificationId}
+
+    </select>
+
+
+    <!-- ========================================================= -->
+    <!-- GET BY SHIPMENT -->
+    <!-- ========================================================= -->
+
+    <select id="getNotificationsByShipmentId"
+            parameterType="String"
+            resultMap="notificationResultMap">
+
+        SELECT
+            notificationId,
+            notificationType,
+            notificationStatus,
+            message,
+            notificationDateTime,
+            shipmentId
+
+        FROM notification
+
+        WHERE shipmentId = #{shipmentId}
+
+        ORDER BY notificationDateTime DESC
+
+    </select>
+
+
+    <!-- ========================================================= -->
+    <!-- GET ALL -->
+    <!-- ========================================================= -->
+
+    <select id="getAllNotifications"
+            resultMap="notificationResultMap">
+
+        SELECT
+            notificationId,
+            notificationType,
+            notificationStatus,
+            message,
+            notificationDateTime,
+            shipmentId
+
+        FROM notification
+
+        ORDER BY notificationDateTime DESC
+
+    </select>
+
+</mapper>
