@@ -11,6 +11,7 @@ import com.crimsonlogic.model.implementationclasses.user.Customer;
 import com.crimsonlogic.model.implementationclasses.user.PortManager;
 import com.crimsonlogic.model.implementationclasses.user.YardOperator;
 import com.crimsonlogic.utility.MyBatisUtil;
+import com.crimsonlogic.utility.PasswordUtil;
 import com.crimsonlogic.utility.ValidationClass;
 import com.crimsonlogic.dao.CustomsOfficerDAO;
 import com.crimsonlogic.model.implementationclasses.user.CustomsOfficer;
@@ -174,8 +175,17 @@ public class AuthenticationOperation {
             portManager.setPassword(password);
 
             PortManager authenticatedPortManager =
-                    portManagerDAO.authenticate(portManager);
+                    portManagerDAO.getPortManagerByEmail(email);
 
+            if (authenticatedPortManager == null ||
+                    !PasswordUtil.verifyPassword(
+                            password,
+                            authenticatedPortManager.getPassword())) {
+
+                throw new AuthenticationFailedException(
+                        "Invalid Email or Password."
+                );
+            }
             if (authenticatedPortManager == null) {
                 throw new AuthenticationFailedException("Invalid Email or Password.");
             }
@@ -209,7 +219,7 @@ public class AuthenticationOperation {
 
             YardOperatorDAO yardOperatorDAO = session.getMapper(YardOperatorDAO.class);
 
-            System.out.println("\n========== PORT MANAGER LOGIN ==========\n");
+            System.out.println("\n========== YARD OPERATOR LOGIN ==========\n");
 
             String email;
 
@@ -257,14 +267,18 @@ public class AuthenticationOperation {
                 break;
             }
 
-            YardOperator yardOperator = new YardOperator();
-
-            yardOperator.setUserEmail(email);
-            yardOperator.setPassword(password);
-
             YardOperator authenticatedYardOperator =
-                    yardOperatorDAO.authenticate(yardOperator);
+                    yardOperatorDAO.getYardOperatorByEmail(email);
 
+            if (authenticatedYardOperator == null ||
+                    !PasswordUtil.verifyPassword(
+                            password,
+                            authenticatedYardOperator.getPassword())) {
+
+                throw new AuthenticationFailedException(
+                        "Invalid Email or Password."
+                );
+            }
             if (authenticatedYardOperator == null) {
                 throw new AuthenticationFailedException("Invalid Email or Password.");
             }
@@ -347,13 +361,20 @@ public class AuthenticationOperation {
 
             }
 
-            Customer customer = new Customer();
+            Customer customer =
+                    customerDAO.getCustomerByEmail(email);
 
-            customer.setUserEmail(email);
-            customer.setPassword(password);
+            if (customer == null ||
+                    !PasswordUtil.verifyPassword(
+                            password,
+                            customer.getPassword())) {
 
-            Customer authenticatedCustomer = customerDAO.authenticate(customer);
+                throw new AuthenticationFailedException(
+                        "Invalid Email or Password."
+                );
+            }
 
+            Customer authenticatedCustomer = customer;
             if (authenticatedCustomer == null) {
                 throw new AuthenticationFailedException("Invalid Email or Password.");
                 
@@ -457,22 +478,14 @@ public class AuthenticationOperation {
                 }
             }
 
-
-            CustomsOfficer customsOfficer =
-                    new CustomsOfficer();
-
-            customsOfficer.setUserEmail(email);
-
-            customsOfficer.setPassword(password);
-
-
             CustomsOfficer authenticatedCustomsOfficer =
-                    customsOfficerDAO.authenticate(
-                            customsOfficer
-                    );
+                    customsOfficerDAO.getCustomsOfficerByEmail(email);
 
-
-            if (authenticatedCustomsOfficer == null) {
+            if (authenticatedCustomsOfficer == null ||
+                    !PasswordUtil.verifyPassword(
+                            password,
+                            authenticatedCustomsOfficer.getPassword()
+                    )) {
 
                 throw new AuthenticationFailedException(
                         "Invalid Email or Password."

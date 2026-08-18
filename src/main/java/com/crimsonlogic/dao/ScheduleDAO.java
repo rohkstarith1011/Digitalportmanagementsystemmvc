@@ -36,5 +36,13 @@ public interface ScheduleDAO {
 	        @Param("departureDate") LocalDateTime departureDate,
 	        @Param("arrivalDate") LocalDateTime arrivalDate
 	);
+	String getVesselIdByScheduleId(
+	        @Param("scheduleId") String scheduleId
+	);
+	
+//	List<Schedule> getSchedulesByStatusAndPort(
+//		    @Param("status") String status,
+//		    @Param("portId") String portId
+//		);
 
 }

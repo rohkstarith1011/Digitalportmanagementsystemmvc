@@ -2,9 +2,9 @@ package com.crimsonlogic.model.enums;
 
 public enum ContainerSize {
 
-    SMALL(500),
-    MEDIUM(1000),
-    LARGE(2000);
+    SMALL(5000),
+    MEDIUM(20000),
+    LARGE(45000);
 
     private final double maxCapacity;
 

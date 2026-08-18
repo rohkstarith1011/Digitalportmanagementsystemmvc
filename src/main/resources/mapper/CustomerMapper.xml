@@ -108,9 +108,9 @@
     <delete id="deleteCustomer"
             parameterType="String">
 
-        DELETE
-        FROM customer
-        WHERE customerId = #{customerId}
+        UPDATE customer
+    SET customerStatus = 'INACTIVE'
+    WHERE customerId = #{userId}
 
     </delete>
 
@@ -129,6 +129,7 @@
             companyName
         FROM customer
         WHERE customerId = #{customerId}
+        AND customerStatus='ACTIVE'
 
     </select>
 
@@ -155,16 +156,59 @@
             resultMap="customerResultMap">
 
         SELECT
-            customerId,
-            customerName,
-            customerEmail,
-            customerPhNo,
-            customerPassword,
-            gstNumber,
-            companyName
-        FROM customer
-        ORDER BY customerName
+        customerId,
+        customerName,
+        customerEmail,
+        customerPhNo,
+        customerPassword,
+        gstNumber,
+        companyName
+    FROM customer
+    WHERE customerStatus = 'ACTIVE'
+    ORDER BY customerName
 
     </select>
 
+    <select id="getCustomerByEmail"
+            parameterType="String"
+            resultMap="customerResultMap">
+
+        SELECT
+        customerId,
+        customerName,
+        customerEmail,
+        customerPhNo,
+        customerPassword,
+        gstNumber,
+        companyName
+        FROM customer
+        WHERE customerEmail = #{userEmail}
+
+    </select>
+    <select id="getCustomerStatusByEmail"
+        parameterType="String"
+        resultType="String">
+
+    SELECT customerStatus
+    FROM customer
+    WHERE customerEmail = #{userEmail}
+
+</select>
+<update id="reactivateCustomer"
+        parameterType="com.crimsonlogic.model.implementationclasses.user.Customer">
+
+    UPDATE customer
+
+    SET
+        customerName = #{userName},
+        customerEmail = #{userEmail},
+        customerPhNo = #{userPhNo},
+        customerPassword = #{password},
+        gstNumber = #{gstNumber},
+        companyName = #{companyName},
+        customerStatus = 'ACTIVE'
+
+    WHERE customerEmail = #{userEmail}
+
+</update>
 </mapper>

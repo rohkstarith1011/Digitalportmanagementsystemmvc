@@ -24,11 +24,17 @@ public interface ShipmentDAO {
             @Param("shipmentId") String shipmentId,
             @Param("customerId") String customerId
     );
+    
+    String getFromPortIdByContainerId(String containerId);
 
     List<Shipment> getShipmentByCustomer(String customerId);
 
     List<Shipment> getAllShipments();
 
     List<Shipment> getShipmentBySchedule(String scheduleId);
-
+    
+    List<Shipment> getShipmentsByStatus(
+            @Param("status") String status
+    );
+    
 }

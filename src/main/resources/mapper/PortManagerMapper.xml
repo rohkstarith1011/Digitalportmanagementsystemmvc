@@ -63,26 +63,28 @@
         <insert id="addPortManager"
             parameterType="com.crimsonlogic.model.implementationclasses.user.PortManager">
 
-    INSERT INTO portmanager
-    (
-        portManagerId,
-        portManagerName,
-        portManagerEmail,
-        portManagerPhNo,
-        portManagerPassword,
-        portId,
-        portmanagerstatus
-    )
-    VALUES
-    (
-        #{userId},
-        #{userName},
-        #{userEmail},
-        #{userPhNo},
-        #{userPassword},
-        #{portId},
-        #{portManagerStatus}
-    )
+            INSERT INTO portmanager
+            (
+            portManagerId,
+            portManagerName,
+            portManagerEmail,
+            portManagerPhNo,
+            portManagerPassword,
+            portManagerDesignation,
+            portId,
+            portmanagerstatus
+            )
+            VALUES
+            (
+            #{userId},
+            #{userName},
+            #{userEmail},
+            #{userPhNo},
+            #{password},
+            'PORT MANAGER',
+            #{managedPort.facilityId},
+            #{portManagerStatus}
+            )
 
 </insert>
 
@@ -108,44 +110,40 @@
         WHERE portManagerId = #{userId}
 
     </update>
-        <update id="deletePortManager"
-            parameterType="String">
+      <update id="deletePortManager">
 
-        
-         UPDATE portmanager
+    UPDATE portmanager
 
-        SET
-        
-        portmanagerstatus=#{portManagerStatus}
+    SET portmanagerstatus = #{portManagerStatus}
 
-        WHERE portManagerId = #{userId}
+    WHERE portManagerId = #{portManagerId}
 
-    </update>
+</update>
         <select id="getPortManagerById"
             parameterType="String"
             resultMap="portManagerResultMap">
 
         SELECT
+        pm.portManagerId,
+        pm.portManagerName,
+        pm.portManagerEmail,
+        pm.portManagerPhNo,
+        pm.portManagerPassword,
+        pm.portmanagerstatus,
 
-            pm.portManagerId,
-            pm.portManagerName,
-            pm.portManagerEmail,
-            pm.portManagerPhNo,
-            pm.portManagerPassword,
+        p.portId,
+        p.portName,
+        p.portCity,
+        p.portCountry,
+        p.portStatus
 
-            p.portId,
-            p.portName,
-            p.portCity,
-            p.portCountry,
-            p.portStatus
+    FROM portmanager pm
 
-        FROM portmanager pm
-
-        JOIN port p
-
+    JOIN port p
         ON pm.portId = p.portId
 
-        WHERE pm.portManagerId = #{portManagerId}
+    WHERE pm.portManagerId = #{portManagerId}
+      AND pm.portmanagerstatus = 'ACTIVE'
 
     </select>
         <select id="getPortManagerByName"
@@ -179,29 +177,82 @@
             resultMap="portManagerResultMap">
 
         SELECT
+        pm.portManagerId,
+        pm.portManagerName,
+        pm.portManagerEmail,
+        pm.portManagerPhNo,
+        pm.portManagerPassword,
+        pm.portmanagerstatus,
 
-            pm.portManagerId,
-            pm.portManagerName,
-            pm.portManagerEmail,
-            pm.portManagerPhNo,
-            pm.portManagerPassword,
+        p.portId,
+        p.portName,
+        p.portCity,
+        p.portCountry,
+        p.portStatus
 
-            p.portId,
-            p.portName,
-            p.portCity,
-            p.portCountry,
-            p.portStatus
+    FROM portmanager pm
+
+    JOIN port p
+        ON pm.portId = p.portId
+
+    WHERE pm.portmanagerstatus = 'ACTIVE'
+
+    ORDER BY pm.portManagerName
+
+    </select>
+    <select id="getPortManagerByEmail"
+            parameterType="String"
+            resultMap="portManagerResultMap">
+
+        SELECT
+        pm.portManagerId,
+        pm.portManagerName,
+        pm.portManagerEmail,
+        pm.portManagerPhNo,
+        pm.portManagerPassword,
+        pm.portmanagerstatus,
+
+        p.portId,
+        p.portName,
+        p.portCity,
+        p.portCountry,
+        p.portStatus
 
         FROM portmanager pm
 
         JOIN port p
-
         ON pm.portId = p.portId
 
-        ORDER BY pm.portManagerName
+        WHERE pm.portManagerEmail = #{userEmail}
 
     </select>
+    
+    <select id="getActivePortManagerByPortId"
+        parameterType="String"
+        resultMap="portManagerResultMap">
 
+    SELECT
+        pm.portManagerId,
+        pm.portManagerName,
+        pm.portManagerEmail,
+        pm.portManagerPhNo,
+        pm.portManagerPassword,
+        pm.portmanagerstatus,
+
+        p.portId,
+        p.portName,
+        p.portCity,
+        p.portCountry,
+        p.portStatus
+
+    FROM portmanager pm
+    JOIN port p
+        ON pm.portId = p.portId
+
+    WHERE pm.portId = #{portId}
+      AND pm.portmanagerstatus = 'ACTIVE'
+
+</select>
 </mapper>
 
     

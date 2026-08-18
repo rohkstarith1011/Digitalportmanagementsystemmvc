@@ -19,5 +19,7 @@ public interface CustomsOfficerDAO {
     List<CustomsOfficer> getAllCustomsOfficers();
 
     CustomsOfficer authenticate(CustomsOfficer customsOfficer);
+    
+    CustomsOfficer getCustomsOfficerByEmail(String email);
 
 }

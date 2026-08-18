@@ -19,6 +19,12 @@ public interface CustomerDAO {
 
     List<Customer> getAllCustomers();
 
+    Customer getCustomerByEmail(String userEmail);
+    
     Customer authenticate(Customer customer);
+    
+    String getCustomerStatusByEmail(String userEmail);
+
+    int reactivateCustomer(Customer customer);
 
 }

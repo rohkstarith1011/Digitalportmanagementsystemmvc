@@ -20,4 +20,7 @@ public interface YardOperatorDAO {
 
     YardOperator authenticate(YardOperator yardOperator);
 
+    YardOperator getYardOperatorByEmail(String userEmail);
+    
+    
 }

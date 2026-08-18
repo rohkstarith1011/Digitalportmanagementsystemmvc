@@ -151,8 +151,16 @@
 
 </select>
 
+<select id="getCustomsOfficerByEmail"
+        parameterType="String"
+        resultMap="customsOfficerResultMap">
 
+    SELECT *
+    FROM customsofficer
+    WHERE customsOfficerEmail = #{email}
+    AND customsOfficerStatus = 'ACTIVE'
 
+</select>
 
 
 </mapper>

@@ -15,7 +15,7 @@ public class ValidationClass {
     }
 
     public static boolean validateAdminName(String adminName) {
-        return adminName.matches("^[A-Za-z ]{3,50}$");
+        return adminName.matches("^(?=.{3,50}$)[A-Za-z]+(?: [A-Za-z]+)*$");
     }
 
     // ===================== PORT MANAGER =====================
@@ -25,7 +25,7 @@ public class ValidationClass {
     }
 
     public static boolean validatePortManagerName(String portManagerName) {
-        return portManagerName.matches("^[A-Za-z ]{3,50}$");
+        return portManagerName.matches("^(?=.{3,50}$)[A-Za-z]+(?: [A-Za-z]+)*$");
     }
 
     // ===================== YARD OPERATOR =====================
@@ -35,7 +35,7 @@ public class ValidationClass {
     }
 
     public static boolean validateYardOperatorName(String yardOperatorName) {
-        return yardOperatorName.matches("^[A-Za-z ]{3,50}$");
+        return yardOperatorName.matches("^(?=.{3,50}$)[A-Za-z]+(?: [A-Za-z]+)*$");
     }
 
     // ===================== CUSTOMER =====================
@@ -44,10 +44,11 @@ public class ValidationClass {
         return customerId.matches("^CUS\\d{4}$");
     }
     public static boolean validateCustomerName(String customerName) {
-        return customerName.matches("^[A-Za-z ]{3,50}$");
+        return customerName.matches("^(?=.{3,50}$)[A-Za-z]+(?: [A-Za-z]+)*$");
     }
+
     public static boolean validateCompanyName(String companyName) {
-        return companyName.matches("^[A-Za-z ]{3,50}$");
+        return companyName.matches("^(?=.{3,50}$)[A-Za-z]+(?: [A-Za-z]+)*$");
     }
  // ===================== CARGO =====================
 
@@ -60,7 +61,7 @@ public class ValidationClass {
     }
 
     public static boolean validateCargoWeight(double cargoWeight) {
-        return cargoWeight > 0 && cargoWeight <= 50000;
+        return cargoWeight > 0 && cargoWeight <= 2500;
     }
 
     public static boolean validateDestination(String destination) {
@@ -204,7 +205,7 @@ public class ValidationClass {
     }
     
     public static boolean validateCustomsOfficerName(String customsOfficerName) {
-        return customsOfficerName.matches("^[A-Za-z ]{3,50}$");
+        return customsOfficerName.matches("^(?=.{3,50}$)[A-Za-z]+(?: [A-Za-z]+)*$");
     }
 
     public static boolean validateLicenseNumber(String licenseNumber) {

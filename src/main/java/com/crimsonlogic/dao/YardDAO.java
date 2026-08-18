@@ -6,6 +6,8 @@ import com.crimsonlogic.model.implementationclasses.portfacility.Yard;
 
 import java.util.List;
 
+import org.apache.ibatis.annotations.Param;
+
 public interface YardDAO {
 	
 	int addYard(Yard yard);
@@ -26,9 +28,12 @@ public interface YardDAO {
     );
 
     int removeContainerFromYard(
-            String yardId,
-            String containerId
+            @Param("containerId") String containerId,
+            @Param("yardId") String yardId
     );
+    
+    int getUsedContainerCount(String yardId);
+    
     List<Yard> getAllYards();
 
     List<Yard> getYardsByStatus(YardStatus yardStatus);
@@ -36,7 +41,8 @@ public interface YardDAO {
     List<Yard> getYardsByType(YardType yardType);
     
     List<Yard> getAvailableYardsByPortAndType(
-            String portId,
-            YardType yardType
+    		@Param("portId") String portId,
+            @Param("yardType") YardType yardType
     );
+    
 }

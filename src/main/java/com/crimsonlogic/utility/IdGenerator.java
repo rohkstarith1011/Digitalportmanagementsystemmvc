@@ -6,7 +6,7 @@ public class IdGenerator {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    private static String generateId(String prefix) {
+    public static String generateId(String prefix) {
         int randomNumber = 1000 + (int) (Math.random() * 900);
         return prefix + randomNumber;
     }

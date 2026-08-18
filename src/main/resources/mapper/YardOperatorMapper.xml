@@ -139,26 +139,16 @@
         <update id="updateYardOperator"
             parameterType="com.crimsonlogic.model.implementationclasses.user.YardOperator">
 
-        UPDATE yardoperator
-
-        SET
-
+         UPDATE yardoperator
+    SET
         yardOperatorName = #{userName},
-
         yardOperatorEmail = #{userEmail},
-
         yardOperatorPhNo = #{userPhNo},
-
         yardOperatorPassword = #{password},
-
         equipmentType = #{equipmentType},
-
-        yardId = #{assignedYard.facilityId}
-        
-        yardOperatorStatus = #{yardOperatorStatus},
-
-        WHERE yardOperatorId = #{userId}
-
+        yardId = #{assignedYard.facilityId},
+        yardOperatorStatus = #{yardOperatorStatus}
+    WHERE yardOperatorId = #{userId}
     </update>
         
         <update id="deleteYardOperator"
@@ -184,6 +174,7 @@
             yo.yardOperatorPhNo,
             yo.yardOperatorPassword,
             yo.equipmentType,
+            yo.yardOperatorStatus,
 
             y.yardId,
             y.yardName,
@@ -206,6 +197,7 @@
         ON y.portId = p.portId
 
         WHERE yo.yardOperatorId = #{yardOperatorId}
+        AND yo.yardOperatorStatus = 'ACTIVE'
 
     </select>
         <select id="getYardOperatorByName"
@@ -249,35 +241,74 @@
 
         SELECT
 
-            yo.yardOperatorId,
-            yo.yardOperatorName,
-            yo.yardOperatorEmail,
-            yo.yardOperatorPhNo,
-            yo.yardOperatorPassword,
-            yo.equipmentType,
+    yo.yardOperatorId,
+    yo.yardOperatorName,
+    yo.yardOperatorEmail,
+    yo.yardOperatorPhNo,
+    yo.yardOperatorPassword,
+    yo.equipmentType,
+    yo.yardOperatorStatus,
 
-            y.yardId,
-            y.yardName,
-            y.yardCapacity,
-            y.yardType,
-            y.yardStatus,
+    y.yardId,
+    y.yardName,
+    y.yardCapacity,
+    y.yardType,
+    y.yardStatus,
 
-            p.portId,
-            p.portName,
-            p.portCity,
-            p.portCountry,
-            p.portStatus
+    p.portId,
+    p.portName,
+    p.portCity,
+    p.portCountry,
+    p.portStatus
 
         FROM yardoperator yo
 
-        JOIN yard y
-        ON yo.yardId = y.yardId
-
-        JOIN port p
-        ON y.portId = p.portId
-
-        ORDER BY yo.yardOperatorName
+		JOIN yard y
+		ON yo.yardId = y.yardId
+		
+		JOIN port p
+		ON y.portId = p.portId
+		
+		WHERE yo.yardOperatorStatus = 'ACTIVE'
+		
+		ORDER BY yo.yardOperatorName
 
     </select>
+   <select id="getYardOperatorByEmail"
+        parameterType="String"
+        resultMap="yardOperatorResultMap">
 
+    SELECT
+        yo.yardOperatorId,
+        yo.yardOperatorName,
+        yo.yardOperatorEmail,
+        yo.yardOperatorPhNo,
+        yo.yardOperatorPassword,
+        yo.equipmentType,
+        yo.yardOperatorStatus,
+
+        y.yardId,
+        y.yardName,
+        y.yardCapacity,
+        y.yardType,
+        y.yardStatus,
+
+        p.portId,
+        p.portName,
+        p.portCity,
+        p.portCountry,
+        p.portStatus
+
+    FROM yardoperator yo
+
+    JOIN yard y
+        ON yo.yardId = y.yardId
+
+    JOIN port p
+        ON y.portId = p.portId
+
+    WHERE yo.yardOperatorEmail = #{userEmail}
+    AND yo.yardOperatorStatus = 'ACTIVE'
+
+</select>
     </mapper>

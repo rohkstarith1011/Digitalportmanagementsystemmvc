@@ -11,7 +11,7 @@ import java.util.List;
 
 public class Yard extends PortFacility {
 
-    private double yardTotalCapacity;
+    private int yardTotalCapacity;
     private YardType yardType;
     private YardStatus yardStatus;
 
@@ -35,7 +35,7 @@ public class Yard extends PortFacility {
     public Yard(String facilityId,
                 String facilityName,
                 String facilityLocation,
-                double yardTotalCapacity,
+                int yardTotalCapacity,
                 YardType yardType,
                 YardStatus yardStatus,
                 Port port) {
@@ -52,11 +52,11 @@ public class Yard extends PortFacility {
 
     }
 
-    public double getYardTotalCapacity() {
+    public int getYardTotalCapacity() {
         return yardTotalCapacity;
     }
 
-    public void setYardTotalCapacity(double yardTotalCapacity) {
+    public void setYardTotalCapacity(int yardTotalCapacity) {
         this.yardTotalCapacity = yardTotalCapacity;
     }
 

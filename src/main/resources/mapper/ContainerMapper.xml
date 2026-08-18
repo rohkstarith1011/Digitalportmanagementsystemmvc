@@ -357,4 +357,24 @@
     WHERE containerId = #{assetId}
 
 </update>
+
+<select id="getShipmentIdByContainerId"
+        parameterType="String"
+        resultType="String">
+
+    SELECT shipmentId
+    FROM cargo
+    WHERE containerId = #{containerId}
+    LIMIT 1
+
+</select>
+<select id="getShipmentIdsByContainerId"
+        parameterType="String"
+        resultType="String">
+
+    SELECT DISTINCT shipmentId
+    FROM cargo
+    WHERE containerId = #{containerId}
+
+</select>
 </mapper>

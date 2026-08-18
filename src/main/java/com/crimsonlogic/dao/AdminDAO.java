@@ -14,6 +14,7 @@ public interface AdminDAO {
         Admin getAdminById(String adminId);
 
         Admin getAdminByName(String adminName);
+        
         List<Admin> getAllAdmins();
 
         Admin authenticate(Admin admin);

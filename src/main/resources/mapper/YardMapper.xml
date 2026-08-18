@@ -308,4 +308,12 @@
 
 </select>
 
+<select id="getUsedContainerCount"
+        resultType="int">
+
+    SELECT COUNT(*)
+    FROM container
+    WHERE yardId = #{yardId}
+
+</select>
 </mapper>

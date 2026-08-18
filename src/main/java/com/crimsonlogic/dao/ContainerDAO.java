@@ -23,6 +23,8 @@ public interface ContainerDAO {
 		    @Param("containerId") String containerId,
 		    @Param("vesselId") String vesselId
 		);
+		
+		String getShipmentIdByContainerId(String containerId);
 
 	Container getContainerById(String containerId);
 
@@ -31,4 +33,10 @@ public interface ContainerDAO {
 	List<Container> getAllContainers();
 	
 	int loadContainer(Container container);
+	
+	List<String> getShipmentIdsByContainerId(
+	        @Param("containerId") String containerId
+	);
+	
+	
 }

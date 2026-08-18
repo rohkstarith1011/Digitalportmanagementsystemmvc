@@ -36,13 +36,13 @@
             column="customsOfficerId"/>
 
         <result property="userName"
-                column="officerName"/>
+        column="customsOfficerName"/>
 
-        <result property="userEmail"
-                column="officerEmail"/>
-
-        <result property="userPhNo"
-                column="officerPhNo"/>
+		<result property="userEmail"
+		        column="customsOfficerEmail"/>
+		
+		<result property="userPhNo"
+		        column="customsOfficerPhNo"/>
 
     </association>
 
@@ -99,9 +99,9 @@
         cc.shipmentId,
 
         co.customsOfficerId,
-        co.officerName,
-        co.officerEmail,
-        co.officerPhNo
+		co.customsOfficerName,
+		co.customsOfficerEmail,
+		co.customsOfficerPhNo
 
     FROM customsclearance cc
 
@@ -125,9 +125,9 @@
         cc.shipmentId,
 
         co.customsOfficerId,
-        co.officerName,
-        co.officerEmail,
-        co.officerPhNo
+		co.customsOfficerName,
+		co.customsOfficerEmail,
+		co.customsOfficerPhNo
 
     FROM customsclearance cc
 
@@ -141,25 +141,24 @@
         resultMap="customsResultMap">
 
     SELECT
+    cc.clearanceId,
+    cc.inspectionDate,
+    cc.clearanceDate,
+    cc.clearanceStatus,
 
-        cc.clearanceId,
-        cc.inspectionDate,
-        cc.clearanceDate,
-        cc.clearanceStatus,
+    cc.shipmentId,
 
-        cc.shipmentId,
+    co.customsOfficerId,
+    co.customsOfficerName,
+    co.customsOfficerEmail,
+    co.customsOfficerPhNo
 
-        co.customsOfficerId,
-        co.officerName,
-        co.officerEmail,
-        co.officerPhNo
+FROM customsclearance cc
 
-    FROM customsclearance cc
+JOIN customsofficer co
+    ON cc.customsOfficerId = co.customsOfficerId
 
-    JOIN customsofficer co
-        ON cc.customsOfficerId = co.customsOfficerId
-
-    ORDER BY cc.inspectionDate DESC
+ORDER BY cc.inspectionDate DESC
 
 </select>
  </mapper>       

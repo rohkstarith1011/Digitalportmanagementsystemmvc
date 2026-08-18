@@ -220,6 +220,14 @@
     ]]>
 
 	</select>
+	<select id="getVesselIdByScheduleId"
+        parameterType="String"
+        resultType="String">
 
+    SELECT vesselId
+    FROM schedule
+    WHERE scheduleId = #{scheduleId}
+
+</select>
 </mapper>
         

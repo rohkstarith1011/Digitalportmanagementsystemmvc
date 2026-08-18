@@ -1,2 +1,2 @@
-rootProject.name = "digitalportmanagementsystem"
+rootProject.name = "digitalportmanagementsystemmvc"
 

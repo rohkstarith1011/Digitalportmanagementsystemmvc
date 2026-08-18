@@ -5,7 +5,6 @@ public enum CargoStatus {
     LOADED,
     INTRANSIT,
     ARRIVED,
-    DELIVERED,
     REJECTED,
     CANCELLED
 }
